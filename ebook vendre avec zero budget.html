@@ -1,0 +1,1481 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vendre avec zéro budget - By AfroWeb</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+    :root {
+        --primary: #0B3D2E;
+        --primary-light: #145A43;
+        --gold: #D4AF37;
+        --gold-light: #E7C767;
+        --cream: #F8F7F4;
+        --text: #1a1a1a;
+        --text-light: #5a5a5a;
+    }
+    
+    * {
+        scroll-behavior: smooth;
+    }
+    
+    body {
+        font-family: 'Inter', sans-serif;
+        background: var(--cream);
+        color: var(--text);
+        line-height: 1.8;
+    }
+    
+    h1, h2, h3, h4 {
+        font-family: 'Playfair Display', serif;
+        font-weight: 700;
+        line-height: 1.2;
+    }
+    
+    .serif {
+        font-family: 'Playfair Display', serif;
+    }
+    
+    .gold-gradient {
+        background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+    
+    .page-section {
+        display: none;
+        min-height: 100vh;
+        animation: fadeIn 0.6s ease;
+    }
+    
+    .page-section.active {
+        display: block;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .chapter-number {
+        font-size: 8rem;
+        font-weight: 900;
+        line-height: 1;
+        opacity: 0.15;
+        position: absolute;
+        right: 0;
+        top: -2rem;
+        pointer-events: none;
+    }
+    
+    .highlight-box {
+        background: linear-gradient(135deg, rgba(212, 175, 55, 0.08) 0%, rgba(212, 175, 55, 0.03) 100%);
+        border-left: 4px solid var(--gold);
+        padding: 1.5rem;
+        border-radius: 8px;
+        margin: 2rem 0;
+    }
+    
+    .decorative-line {
+        height: 2px;
+        background: linear-gradient(90deg, transparent 0%, var(--gold) 50%, transparent 100%);
+        margin: 3rem 0;
+    }
+    
+    .growth-icon {
+        width: 60px;
+        height: 60px;
+    }
+    
+    .nav-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.3);
+        transition: all 0.3s ease;
+    }
+    
+    .nav-dot.active {
+        width: 24px;
+        border-radius: 4px;
+        background: var(--gold);
+    }
+    
+    @media (max-width: 768px) {
+        .chapter-number {
+            font-size: 4rem;
+            top: -1rem;
+        }
+    }
+    
+    .reading-progress {
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 4px;
+        background: linear-gradient(90deg, var(--gold) 0%, var(--gold-light) 100%);
+        z-index: 100;
+        transition: width 0.2s ease;
+    }
+</style>
+</head>
+<body class="antialiased">
+<div class="reading-progress" id="progressBar"></div>
+
+<!-- Navigation Mobile -->
+<div class="fixed bottom-0 left-0 right-0 z-50 md:hidden bg-[#0B3D2E] shadow-2xl">
+    <div class="flex justify-between items-center px-4 py-3">
+        <button id="prevBtnMobile" class="text-white/80 hover:text-white transition disabled:opacity-30" disabled>
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+            </svg>
+        </button>
+        <span class="text-white text-sm font-medium" id="pageIndicator">Couverture</span>
+        <button id="nextBtnMobile" class="text-white/80 hover:text-white transition">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+            </svg>
+        </button>
+    </div>
+</div>
+
+<!-- Navigation Desktop -->
+<div class="fixed right-8 top-1/2 -translate-y-1/2 z-50 hidden md:flex flex-col items-center gap-4">
+    <button id="prevBtn" class="w-12 h-12 rounded-full bg-[#0B3D2E] hover:bg-[#145A43] text-white flex items-center justify-center shadow-lg transition disabled:opacity-30 disabled:cursor-not-allowed" disabled>
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"/>
+        </svg>
+    </button>
+    <div class="flex flex-col gap-2" id="navDots"></div>
+    <button id="nextBtn" class="w-12 h-12 rounded-full bg-[#0B3D2E] hover:bg-[#145A43] text-white flex items-center justify-center shadow-lg transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+        </svg>
+    </button>
+</div>
+
+<!-- Menu Burger -->
+<div class="fixed top-6 left-6 z-50">
+    <button id="menuBtn" class="w-12 h-12 rounded-lg bg-[#0B3D2E] hover:bg-[#145A43] text-white flex items-center justify-center shadow-lg transition">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+    </button>
+</div>
+
+<!-- Menu Overlay -->
+<div id="menuOverlay" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 hidden">
+    <div class="bg-white max-w-md h-full overflow-y-auto shadow-2xl">
+        <div class="bg-[#0B3D2E] p-8 text-white">
+            <div class="flex justify-between items-start mb-6">
+                <div>
+                    <h3 class="text-2xl serif font-bold mb-2">Vendre avec zéro budget</h3>
+                    <p class="text-white/70 text-sm">By AfroWeb</p>
+                </div>
+                <button id="closeMenu" class="text-white/80 hover:text-white">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <div class="p-6" id="menuContent"></div>
+    </div>
+</div>
+
+<main class="pb-20 md:pb-0">
+    <!-- Page 0: Couverture -->
+    <section class="page-section active" data-page="0" data-title="Couverture">
+        <div class="min-h-screen bg-gradient-to-br from-[#0B3D2E] via-[#0F4E3A] to-[#0B3D2E] flex items-center justify-center px-6 py-20">
+            <div class="max-w-4xl mx-auto text-center text-white">
+                <div class="mb-12 flex justify-center">
+                    <svg class="growth-icon" viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M30 5L35 20L50 15L40 30L55 35L40 40L50 55L35 50L30 65L25 50L10 55L20 40L5 35L20 30L10 15L25 20L30 5Z" fill="url(#goldGrad)" opacity="0.9"/>
+                        <defs>
+                            <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#D4AF37"/>
+                                <stop offset="100%" style="stop-color:#E7C767"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <h1 class="text-5xl md:text-7xl lg:text-8xl serif font-black mb-6 leading-tight">
+                    Vendre avec<br><span class="gold-gradient">zéro budget</span>
+                </h1>
+                <div class="decorative-line max-w-md mx-auto"></div>
+                <p class="text-xl md:text-2xl font-light text-white/90 mt-8 mb-12 max-w-2xl mx-auto">
+                    Le guide complet pour lancer ton business digital sans dépenser 1€
+                </p>
+                <div class="inline-block bg-white/10 backdrop-blur-md px-8 py-4 rounded-full border border-white/20">
+                    <p class="text-sm md:text-base serif tracking-wider">By <span class="gold-gradient font-bold">AFROWEB</span></p>
+                </div>
+                <div class="mt-16">
+                    <button onclick="goToPage(1)" class="group inline-flex items-center gap-3 bg-gradient-to-r from-[#D4AF37] to-[#E7C767] text-[#0B3D2E] px-10 py-4 rounded-full font-semibold text-lg shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-105">
+                        Commencer la lecture
+                        <svg class="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Page 1: Sommaire -->
+    <section class="page-section" data-page="1" data-title="Sommaire">
+        <div class="min-h-screen px-6 py-20 md:py-32">
+            <div class="max-w-5xl mx-auto">
+                <div class="text-center mb-16">
+                    <p class="text-sm uppercase tracking-[0.3em] text-[#0B3D2E]/60 mb-4 font-semibold">Table des matières</p>
+                    <h2 class="text-5xl md:text-6xl serif font-bold text-[#0B3D2E] mb-6">Sommaire</h2>
+                    <div class="decorative-line max-w-xs mx-auto"></div>
+                </div>
+                
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="space-y-4">
+                        <div class="group cursor-pointer" onclick="goToPage(2)">
+                            <div class="flex items-start gap-4 p-6 rounded-xl hover:bg-[#0B3D2E]/5 transition-all">
+                                <span class="text-3xl serif font-bold gold-gradient">00</span>
+                                <div class="flex-1">
+                                    <h3 class="text-lg font-semibold text-[#0B3D2E] mb-1">Introduction</h3>
+                                    <p class="text-sm text-gray-600">Tu n'as pas besoin d'argent pour commencer</p>
+                                </div>
+                            </div>
+                        <div class="group cursor-pointer" onclick="goToPage(3)">
+                            <div class="flex items-start gap-4 p-6 rounded-xl hover:bg-[#0B3D2E]/5 transition-all">
+                                <span class="text-3xl serif font-bold gold-gradient">01</span>
+                                <div class="flex-1">
+                                    <h3 class="text-lg font-semibold text-[#0B3D2E] mb-1">Le mythe qui bloque</h3>
+                                    <p class="text-sm text-gray-600">90% des débutants</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="group cursor-pointer" onclick="goToPage(4)">
+                            <div class="flex items-start gap-4 p-6 rounded-xl hover:bg-[#0B3D2E]/5 transition-all">
+                                <span class="text-3xl serif font-bold gold-gradient">02</span>
+                                <div class="flex-1">
+                                    <h3 class="text-lg font-semibold text-[#0B3D2E] mb-1">Trouver le produit digital</h3>
+                                    <p class="text-sm text-gray-600">Qui se vend vraiment</p>
+                                </div>
+                            </div>
+                        <div class="group cursor-pointer" onclick="goToPage(5)">
+                            <div class="flex items-start gap-4 p-6 rounded-xl hover:bg-[#0B3D2E]/5 transition-all">
+                                <span class="text-3xl serif font-bold gold-gradient">03</span>
+                                <div class="flex-1">
+                                    <h3 class="text-lg font-semibold text-[#0B3D2E] mb-1">Créer ton produit</h3>
+                                    <p class="text-sm text-gray-600">Avec des outils gratuits</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="group cursor-pointer" onclick="goToPage(6)">
+                            <div class="flex items-start gap-4 p-6 rounded-xl hover:bg-[#0B3D2E]/5 transition-all">
+                                <span class="text-3xl serif font-bold gold-gradient">04</span>
+                                <div class="flex-1">
+                                    <h3 class="text-lg font-semibold text-[#0B3D2E] mb-1">Monter ta vitrine de vente</h3>
+                                    <p class="text-sm text-gray-600">Sans compétences techniques</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <div class="group cursor-pointer" onclick="goToPage(7)">
+                            <div class="flex items-start gap-4 p-6 rounded-xl hover:bg-[#0B3D2E]/5 transition-all">
+                                <span class="text-3xl serif font-bold gold-gradient">05</span>
+                                <div class="flex-1">
+                                    <h3 class="text-lg font-semibold text-[#0B3D2E] mb-1">Encaisser</h3>
+                                    <p class="text-sm text-gray-600">Sans compte bancaire</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="group cursor-pointer" onclick="goToPage(8)">
+                            <div class="flex items-start gap-4 p-6 rounded-xl hover:bg-[#0B3D2E]/5 transition-all">
+                                <span class="text-3xl serif font-bold gold-gradient">06</span>
+                                <div class="flex-1">
+                                    <h3 class="text-lg font-semibold text-[#0B3D2E] mb-1">Vendre sans publicité</h3>
+                                    <p class="text-sm text-gray-600">Payante</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="group cursor-pointer" onclick="goToPage(9)">
+                            <div class="flex items-start gap-4 p-6 rounded-xl hover:bg-[#0B3D2E]/5 transition-all">
+                                <span class="text-3xl serif font-bold gold-gradient">07</span>
+                                <div class="flex-1">
+                                    <h3 class="text-lg font-semibold text-[#0B3D2E] mb-1">Le growth hacking</h3>
+                                    <p class="text-sm text-gray-600">Gratuit</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="group cursor-pointer" onclick="goToPage(10)">
+                            <div class="flex items-start gap-4 p-6 rounded-xl hover:bg-[#0B3D2E]/5 transition-all">
+                                <span class="text-3xl serif font-bold gold-gradient">08</span>
+                                <div class="flex-1">
+                                    <h3 class="text-lg font-semibold text-[#0B3D2E] mb-1">Construire une audience</h3>
+                                    <p class="text-sm text-gray-600">À partir de zéro</p>
+                                </div>
+                            </div>
+                        <div class="group cursor-pointer" onclick="goToPage(11)">
+                            <div class="flex items-start gap-4 p-6 rounded-xl hover:bg-[#0B3D2E]/5 transition-all">
+                                <span class="text-3xl serif font-bold gold-gradient">09</span>
+                                <div class="flex-1">
+                                    <h3 class="text-lg font-semibold text-[#0B3D2E] mb-1">Automatiser</h3>
+                                    <p class="text-sm text-gray-600">Sans dépenser</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="group cursor-pointer" onclick="goToPage(12)">
+                            <div class="flex items-start gap-4 p-6 rounded-xl hover:bg-[#0B3D2E]/5 transition-all">
+                                <span class="text-3xl serif font-bold gold-gradient">10</span>
+                                <div class="flex-1">
+                                    <h3 class="text-lg font-semibold text-[#0B3D2E] mb-1">Plan d'action 30 jours</h3>
+                                    <p class="text-sm text-gray-600">De zéro à tes premiers euros</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Page 2: Introduction -->
+    <section class="page-section" data-page="2" data-title="Introduction">
+        <div class="min-h-screen px-6 py-20 md:py-32">
+            <div class="max-w-3xl mx-auto relative">
+                <div class="chapter-number serif gold-gradient">00</div>
+                <p class="text-sm uppercase tracking-[0.3em] text-[#D4AF37] mb-4 font-semibold">Introduction</p>
+                <h2 class="text-4xl md:text-5xl serif font-bold text-[#0B3D2E] mb-12">Tu n'as pas besoin d'argent pour commencer</h2>
+                
+                <div class="prose prose-lg max-w-none">
+                    <p class="text-xl text-gray-700 leading-relaxed mb-8">
+                        Si tu lis ces lignes, c'est que tu as compris quelque chose d'essentiel :<strong class="text-[#0B3D2E]"> tu veux lancer ton business, mais tu n'as pas de budget.</strong>
+                    </p>
+                    
+                    <p class="text-gray-700 leading-relaxed mb-8">
+                        Et tu sais quoi ? C'est exactement dans cette position que j'étais il y a quelques années. Zéro budget. Zéro réseau. Zéro compétences techniques. Juste une envie viscérale de créer quelque chose qui m'appartient.
+                    </p>
+
+                    <div class="highlight-box">
+                        <p class="text-[#0B3D2E] font-semibold text-lg mb-3">La vérité que personne ne te dit :</p>
+                        <p class="text-gray-700">
+                            L'argent n'est PAS la ressource la plus importante pour démarrer un business digital en 2025. Les vraies ressources sont : <strong>ton temps, ta créativité, et ta capacité à exécuter.</strong>
+                        </p>
+                    </div>
+
+                    <p class="text-gray-700 leading-relaxed mb-8">
+                        Dans cet ebook, je vais te montrer exactement comment j'ai lancé plusieurs business digitaux rentables sans investir un seul euro en publicité, en outils, ou en stock.
+                    </p>
+
+                    <p class="text-gray-700 leading-relaxed mb-8">
+                        On va parler de produits digitaux, de vitrines gratuites, de paiement mobile, de stratégies organiques qui marchent vraiment sur TikTok, Instagram et WhatsApp. Pas de théorie. Que du concret, testé, et validé.
+                    </p>
+
+                    <div class="decorative-line"></div>
+
+                    <p class="text-xl serif text-[#0B3D2E] font-semibold italic">
+                        "Le meilleur moment pour planter un arbre était il y a 20 ans. Le deuxième meilleur moment, c'est maintenant."
+                    </p>
+                    <p class="text-gray-600 mt-2">– Proverbe chinois</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Chapitre 1 -->
+    <section class="page-section" data-page="3" data-title="Chapitre 1">
+        <div class="min-h-screen px-6 py-20 md:py-32">
+            <div class="max-w-3xl mx-auto relative">
+                <div class="chapter-number serif gold-gradient">01</div>
+                <p class="text-sm uppercase tracking-[0.3em] text-[#D4AF37] mb-4 font-semibold">Chapitre 1</p>
+                <h2 class="text-4xl md:text-5xl serif font-bold text-[#0B3D2E] mb-12">Le mythe qui bloque 90% des débutants</h2>
+                
+                <div class="prose prose-lg max-w-none">
+                    <p class="text-xl text-gray-700 leading-relaxed mb-8">
+                        <strong class="text-[#0B3D2E]">"Il faut de l'argent pour faire de l'argent."</strong>
+                    </p>
+                    
+                    <p class="text-gray-700 leading-relaxed mb-8">
+                        C'est le plus gros mensonge que l'industrie te répète. Et c'est ce mensonge qui paralyse 90% des gens avant même qu'ils n'aient essayé.
+                    </p>
+
+                    <h3 class="text-2xl serif text-[#0B3D2E] mt-12 mb-6">D'où vient ce mythe ?</h3>
+                    <p class="text-gray-700 leading-relaxed mb-6">
+                        Il vient de l'époque du business physique : acheter un stock, louer un local, payer des employés. Dans ce monde-là, oui, il fallait du capital.
+                    </p>
+                    <p class="text-gray-700 leading-relaxed mb-8">
+                        Mais en 2025, on vit à l'ère du digital. Et les règles ont complètement changé :
+                    </p>
+
+                    <ul class="space-y-4 mb-8">
+                        <li class="flex gap-4">
+                            <span class="text-[#D4AF37] text-2xl">✓</span>
+                            <span class="text-gray-700"><strong>Coût de production d'un produit digital : 0€</strong> — Un ebook, une formation, un template... tu le crées une fois, tu le vends à l'infini.</span>
+                        </li>
+                        <li class="flex gap-4">
+                            <span class="text-[#D4AF37] text-2xl">✓</span>
+                            <span class="text-gray-700"><strong>Coût de distribution : 0€</strong> — WhatsApp, Telegram, Gumroad, Systeme.io... toutes ces plateformes ont des offres gratuites.</span>
+                        </li>
+                        <li class="flex gap-4">
+                            <span class="text-[#D4AF37] text-2xl">✓</span>
+                            <span class="text-gray-700"><strong>Coût d'acquisition client : 0€</strong> — TikTok, Reels, YouTube Shorts... le trafic organique n'a jamais été aussi puissant.</span>
+                        </li>
+                    </ul>
+
+                    <div class="highlight-box">
+                        <p class="text-[#0B3D2E] font-semibold text-lg mb-3">Ce que tu dois comprendre :</p>
+                        <p class="text-gray-700">
+                            Ton budget n'est pas ton frein. <strong>Ton mindset, oui.</strong> Si tu attends d'avoir de l'argent pour commencer, tu ne commenceras jamais. Parce qu'il y aura toujours une "meilleure" excuse.
+                        </p>
+                    </div>
+
+                    <h3 class="text-2xl serif text-[#0B3D2E] mt-12 mb-6">L'exercice qui change tout</h3>
+                    <p class="text-gray-700 leading-relaxed mb-6">
+                        Prends une feuille. Écris en haut : "Si j'avais 10 000€ pour lancer mon business, que ferais-je ?"
+                    </p>
+                    <p class="text-gray-700 leading-relaxed mb-6">
+                        Maintenant, barre la réponse. Et écris en dessous : "Si je n'avais que 0€ et 30 jours, que ferais-je ?"
+                    </p>
+                    <p class="text-gray-700 leading-relaxed mb-8">
+                        La deuxième question t'oblige à être créatif. À utiliser ce que tu as déjà : ton téléphone, ta connexion internet, ton cerveau. Et c'est exactement ce qu'on va faire dans cet ebook.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Chapitre 2 -->
+    <section class="page-section" data-page="4" data-title="Chapitre 2">
+        <div class="min-h-screen px-6 py-20 md:py-32">
+            <div class="max-w-3xl mx-auto relative">
+                <div class="chapter-number serif gold-gradient">02</div>
+                <p class="text-sm uppercase tracking-[0.3em] text-[#D4AF37] mb-4 font-semibold">Chapitre 2</p>
+                <h2 class="text-4xl md:text-5xl serif font-bold text-[#0B3D2E] mb-12">Trouver le produit digital qui se vend</h2>
+                
+                <div class="prose prose-lg max-w-none">
+                    <p class="text-xl text-gray-700 leading-relaxed mb-8">
+                        Tu veux vendre sans stock, sans livraison, sans SAV compliqué ? <strong class="text-[#0B3D2E]">Le produit digital est ta solution.</strong>
+                    </p>
+
+                    <p class="text-gray-700 leading-relaxed mb-8">
+                        Mais attention : tous les produits digitaux ne se valent pas. Certains se vendent comme des petits pains. D'autres prennent la poussière.
+                    </p>
+
+                    <h3 class="text-2xl serif text-[#0B3D2E] mt-12 mb-6">La règle d'or : Résoudre un problème PLUTÔT que partager une passion</h3>
+                    <p class="text-gray-700 leading-relaxed mb-8">
+                        Les gens n'achètent pas un ebook sur "comment méditer". Ils achètent un ebook sur "comment arrêter les crises d'angoisse en 5 minutes". Tu vois la différence ?
+                    </p>
+
+                    <div class="highlight-box">
+                        <p class="text-[#0B3D2E] font-semibold text-lg mb-4">Les 3 questions à te poser :</p>
+                        <ol class="space-y-3 text-gray-700">
+                            <li><strong>1. Quel problème URGENT puis-je résoudre ?</strong><br>Plus c'est douloureux, plus les gens paient pour la solution.</li>
+                            <li><strong>2. Ai-je vécu ce problème moi-même ?</strong><br>Ta légitimité vient de ton expérience, pas d'un diplôme.</li>
+                            <li><strong>3. Puis-je livrer une transformation en 7 jours max ?</strong><br>Les gens veulent des résultats rapides, pas une encyclopédie.</li>
+                        </ol>
+                    </div>
+
+                    <h3 class="text-2xl serif text-[#0B3D2E] mt-12 mb-6">5 idées de produits digitaux qui cartonnent en 2025</h3>
+                    
+                    <div class="space-y-6 mb-8">
+                        <div class="border-l-4 border-[#D4AF37] pl-6 py-2">
+                            <h4 class="font-bold text-[#0B3D2E] mb-2">1. Templates & Kits</h4>
+                            <p class="text-gray-700 text-sm">Templates Notion, Calendriers de contenu, Contrats freelances, CV design. Les gens paient pour gagner du temps.</p>
+                        </div>
+                        <div class="border-l-4 border-[#D4AF37] pl-6 py-2">
+                            <h4 class="font-bold text-[#0B3D2E] mb-2">2. Mini-formations vidéo</h4>
+                            <p class="text-gray-700 text-sm">"Maîtriser CapCut en 2h", "Créer ta première pub TikTok", "Débuter sur Canva". Format court, valeur dense.</p>
+                        </div>
+                        <div class="border-l-4 border-[#D4AF37] pl-6 py-2">
+                            <h4 class="font-bold text-[#0B3D2E] mb-2">3. Ebooks pratiques</h4>
+                            <p class="text-gray-700 text-sm">50 recettes protéinées, Guide pour immigrer au Canada, Scripts de vente WhatsApp. 20-50 pages max.</p>
+                        </div>
+                        <div class="border-l-4 border-[#D4AF37] pl-6 py-2">
+                            <h4 class="font-bold text-[#0B3D2E] mb-2">4. Plannings & Trackers</h4>
+                            <p class="text-gray-700 text-sm">Planning de perte de poids, Tracker d'épargne, Journal de productivité. Les gens adorent se sentir organisés.</p>
+                        </div>
+                        <div class="border-l-4 border-[#D4AF37] pl-6 py-2">
+                            <h4 class="font-bold text-[#0B3D2E] mb-2">5. Accès Communauté Privée</h4>
+                            <p class="text-gray-700 text-sm">Groupe WhatsApp/Telegram payant avec conseils exclusifs. Effet "appartenance" puissant.</p>
+                        </div>
+                    </div>
+
+                    <h3 class="text-2xl serif text-[#0B3D2E] mt-12 mb-6">Comment valider ton idée SANS créer le produit</h3>
+                    <p class="text-gray-700 leading-relaxed mb-6">
+                        Avant de passer 1 semaine à créer ton produit, teste la demande. Voici la méthode en 3 étapes :
+                    </p>
+                    <ol class="space-y-4 mb-8">
+                        <li class="flex gap-4">
+                            <span class="text-[#D4AF37] font-bold text-xl">1.</span>
+                            <span class="text-gray-700"><strong>Poste le problème sur TikTok/Reels</strong> — "Qui galère avec [problème] ? J'ai une méthode qui m'a aidé. Commente 'MOI' si tu veux que je partage."</span>
+                        </li>
+                        <li class="flex gap-4">
+                            <span class="text-[#D4AF37] font-bold text-xl">2.</span>
+                            <span class="text-gray-700"><strong>Compte les commentaires</strong> — Si tu as 50+ "MOI" en 48h, tu tiens quelque chose.</span>
+                        </li>
+                        <li class="flex gap-4">
+                            <span class="text-[#D4AF37] font-bold text-xl">3.</span>
+                            <span class="text-gray-700"><strong>Pré-vends</strong> — "L'ebook sort la semaine prochaine à 9 000 FCFA. 20 premiers à -50% : 4 500 FCFA. MP si intéressé."</span>
+                        </li>
+                    </ol>
+                    <p class="text-gray-700 leading-relaxed">
+                        Si 5 personnes paient AVANT que le produit existe, crée-le. Sinon, passe à une autre idée. Tu viens d'économiser des semaines de travail.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Chapitre 3 -->
+    <section class="page-section" data-page="5" data-title="Chapitre 3">
+        <div class="min-h-screen px-6 py-20 md:py-32">
+            <div class="max-w-3xl mx-auto relative">
+                <div class="chapter-number serif gold-gradient">03</div>
+                <p class="text-sm uppercase tracking-[0.3em] text-[#D4AF37] mb-4 font-semibold">Chapitre 3</p>
+                <h2 class="text-4xl md:text-5xl serif font-bold text-[#0B3D2E] mb-12">Créer ton produit avec des outils gratuits</h2>
+                
+                <div class="prose prose-lg max-w-none">
+                    <p class="text-xl text-gray-700 leading-relaxed mb-8">
+                        Tu n'as pas besoin de Photoshop à 60€/mois. Ni de serveur. Ni de développeur. <strong class="text-[#0B3D2E]">Voici ta stack 100% gratuite.</strong>
+                    </p>
+
+                    <h3 class="text-2xl serif text-[#0B3D2E] mt-12 mb-6">Pour un Ebook PDF professionnel</h3>
+                    <div class="bg-gray-50 rounded-xl p-6 mb-8">
+                        <ul class="space-y-4">
+                            <li class="flex gap-4">
+                                <span class="text-[#D4AF37] text-xl">→</span>
+                                <div>
+                                    <strong class="text-[#0B3D2E]">Canva (Gratuit)</strong>
+                                    <p class="text-gray-700 text-sm">Modèles premium d'ebooks. Design drag & drop. Export PDF haute qualité. C'est l'outil n°1.</p>
+                                </div>
+                            </li>
+                            <li class="flex gap-4">
+                                <span class="text-[#D4AF37] text-xl">→</span>
+                                <div>
+                                    <strong class="text-[#0B3D2E]">Google Docs</strong>
+                                    <p class="text-gray-700 text-sm">Écris ton contenu ici. Mise en page simple, puis export PDF. Idéal si tu veux aller vite.</p>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <h3 class="text-2xl serif text-[#0B3D2E] mt-12 mb-6">Pour une Formation Vidéo</h3>
+                    <div class="bg-gray-50 rounded-xl p-6 mb-8">
+                        <ul class="space-y-4">
+                            <li class="flex gap-4">
+                                <span class="text-[#D4AF37] text-xl">→</span>
+                                <div>
+                                    <strong class="text-[#0B3D2E]">Ton téléphone</strong>
+                                    <p class="text-gray-700 text-sm">Caméra selfie + micro intégré = qualité pro. Filme en 1080p, éclairage naturel face à une fenêtre.</p>
+                                </div>
+                            </li>
+                            <li class="flex gap-4">
+                                <span class="text-[#D4AF37] text-xl">→</span>
+                                <div>
+                                    <strong class="text-[#0B3D2E]">CapCut (Gratuit)</strong>
+                                    <p class="text-gray-700 text-sm">Montage vidéo sur mobile/PC. Ajoute textes, transitions, sous-titres auto. Ultra puissant.</p>
+                                </div>
+                            </li>
+                            <li class="flex gap-4">
+                                <span class="text-[#D4AF37] text-xl">→</span>
+                                <div>
+                                    <strong class="text-[#0B3D2E]">Loom (Gratuit)</strong>
+                                    <p class="text-gray-700 text-sm">Pour enregistrer ton écran. Parfait pour les tutos. 25 vidéos gratuites.</p>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <h3 class="text-2xl serif text-[#0B3D2E] mt-12 mb-6">Pour un Template / Notion / Excel</h3>
+                    <div class="bg-gray-50 rounded-xl p-6 mb-8">
+                        <ul class="space-y-4">
+                            <li class="flex gap-4">
+                                <span class="text-[#D4AF37] text-xl">→</span>
+                                <div>
+                                    <strong class="text-[#0B3D2E]">Notion (Gratuit)</strong>
+                                    <p class="text-gray-700 text-sm">Crée le template, puis "Share > Share to web > Duplicate as template". Lien = produit.</p>
+                                </div>
+                            </li>
+                            <li class="flex gap-4">
+                                <span class="text-[#D4AF37] text-xl">→</span>
+                                <div>
+                                    <strong class="text-[#0B3D2E]">Google Sheets</strong>
+                                    <p class="text-gray-700 text-sm">Pour trackers, budgets, plannings. "Fichier > Créer une copie" pour les clients.</p>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="highlight-box">
+                        <p class="text-[#0B3D2E] font-semibold text-lg mb-3">La règle des 48h :</p>
+                        <p class="text-gray-700">
+                            Tu dois pouvoir créer la V1 de ton produit en 48h max. Pas parfait. Juste vendable. Tu amélioreras avec les retours clients. <strong>Done > Perfect.</strong>
+                        </p>
+                    </div>
+
+                    <h3 class="text-2xl serif text-[#0B3D2E] mt-12 mb-6">Checklist qualité minimum</h3>
+                    <ul class="space-y-3 mb-8">
+                        <li class="flex gap-3">
+                            <span class="text-[#D4AF37]">☐</span>
+                            <span class="text-gray-700">Couverture professionnelle sur Canva</span>
+                        </li>
+                        <li class="flex gap-3">
+                            <span class="text-[#D4AF37]">☐</span>
+                            <span class="text-gray-700">Sommaire cliquable</span>
+                        </li>
+                        <li class="flex gap-3">
+                            <span class="text-[#D4AF37]">☐</span>
+                            <span class="text-gray-700">Zéro faute d'orthographe (passe par ChatGPT pour corriger)</span>
+                        </li>
+                        <li class="flex gap-3">
+                            <span class="text-[#D4AF37]">☐</span>
+                            <span class="text-gray-700">Au moins 1 action concrète par chapitre</span>
+                        </li>
+                        <li class="flex gap-3">
+                            <span class="text-[#D4AF37]">☐</span>
+                            <span class="text-gray-700">Page de fin avec tes contacts + upsell</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Chapitre 4 -->
+    <section class="page-section" data-page="6" data-title="Chapitre 4">
+        <div class="min-h-screen px-6 py-20 md:py-32">
+            <div class="max-w-3xl mx-auto relative">
+                <div class="chapter-number serif gold-gradient">04</div>
+                <p class="text-sm uppercase tracking-[0.3em] text-[#D4AF37] mb-4 font-semibold">Chapitre 4</p>
+                <h2 class="text-4xl md:text-5xl serif font-bold text-[#0B3D2E] mb-12">Monter ta vitrine de vente</h2>
+                
+                <div class="prose prose-lg max-w-none">
+                    <p class="text-xl text-gray-700 leading-relaxed mb-8">
+                        Tu as ton produit. Maintenant il faut un endroit où les gens peuvent l'acheter. <strong class="text-[#0B3D2E]">Sans site web à 500€.</strong>
+                    </p>
+
+                    <h3 class="text-2xl serif text-[#0B3D2E] mt-12 mb-6">Option 1 : La page de vente "ghetto" qui convertit</h3>
+                    <p class="text-gray-700 leading-relaxed mb-6">
+                        Pas besoin de site. Un simple Google Doc ou Canva peut servir de page de vente. Oui, tu as bien lu.
+                    </p>
+                    <div class="bg-gray-50 rounded-xl p-6 mb-8">
+                        <p class="font-semibold text-[#0B3D2E] mb-4">Structure qui marche :</p>
+                        <ol class="space-y-3 text-gray-700 text-sm">
+                            <li><strong>1. Titre qui fait mal</strong> — "Marre de [problème] ?"</li>
+                            <li><strong>2. Agiter le problème</strong> — Rappelle la douleur en 3 phrases</li>
+                            <li><strong>3. Présenter LA solution</strong> — Ton produit + ce qu'il contient</li>
+                            <li><strong>4. Preuve sociale</strong> — Témoignages, captures WhatsApp</li>
+                            <li><strong>5. Offre + Prix</strong> — "49 000 FCFA → 19 000 FCFA aujourd'hui"</li>
+                            <li><strong>6. Bonus</strong> — "Commande maintenant et reçois [bonus gratuit]"</li>
+                            <li><strong>7. Garantie</strong> — "Satisfait ou remboursé 7 jours"</li>
+                            <li><strong>8. Call-to-Action</strong> — "Clique ici pour commander via WhatsApp"</li>
+                        </ol>
+                    </div>
+
+                    <h3 class="text-2xl serif text-[#0B3D2E] mt-12 mb-6">Option 2 : Plateformes gratuites clé-en-main</h3>
+                    <div class="space-y-4 mb-8">
+                        <div class="border border-gray-200 rounded-xl p-6 hover:border-[#D4AF37] transition">
+                            <h4 class="font-bold text-[#0B3D2E] mb-2">Gumroad (International)</h4>
+                            <p class="text-gray-700 text-sm mb-3">Upload ton PDF, fixe ton prix, partage le lien. Gumroad gère paiement + livraison auto. Commission 10%.</p>
+                            <p class="text-xs text-gray-600">✓ Idéal si tu vends hors Afrique</p>
+                        </div>
+                        <div class="border border-gray-200 rounded-xl p-6 hover:border-[#D4AF37] transition">
+                            <h4 class="font-bold text-[#0B3D2E] mb-2">Payhip (International)</h4>
+                            <p class="text-gray-700 text-sm mb-3">Comme Gumroad mais 5% de commission. Plan gratuit jusqu'à 50 ventes/mois.</p>
+                            <p class="text-xs text-gray-600">✓ Alternative à Gumroad</p>
+                        </div>
+                        <div class="border border-gray-200 rounded-xl p-6 hover:border-[#D4AF37] transition">
+                            <h4 class="font-bold text-[#0B3D2E] mb-2">Systeme.io (Freemium)</h4>
+                            <p class="text-gray-700 text-sm mb-3">100% gratuit jusqu'à 2000 contacts. Tunnels de vente, emailing, hébergement produits.</p>
+                            <p class="text-xs text-gray-600">✓ Le plus complet gratuit</p>
+                        </div>
+                        <div class="border border-gray-200 rounded-xl p-6 hover:border-[#D4AF37] transition">
+                            <h4 class="font-bold text-[#0B3D2E] mb-2">Beacons.ai / Linktree</h4>
+                            <p class="text-gray-700 text-sm mb-3">Page "link in bio" avec boutons de vente. Parfait pour TikTok/Instagram.</p>
+                            <p class="text-xs text-gray-600">✓ Ultra simple</p>
+                        </div>
+                    </div>
+
+                    <div class="highlight-box">
+                        <p class="text-[#0B3D2E] font-semibold text-lg mb-3">Mon conseil :</p>
+                        <p class="text-gray-700">
+                            Commence avec <strong>WhatsApp Business + Google Doc</strong>. Tu prends les commandes en DM, tu envoies le PDF manuellement. Quand tu fais 10 ventes/semaine, passe sur Gumroad ou Systeme.io pour automatiser.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Chapitre 5 -->
+    <section class="page-section" data-page="7" data-title="Chapitre 5">
+        <div class="min-h-screen px-6 py-20 md:py-32">
+            <div class="max-w-3xl mx-auto relative">
+                <div class="chapter-number serif gold-gradient">05</div>
+                <p class="text-sm uppercase tracking-[0.3em] text-[#D4AF37] mb-4 font-semibold">Chapitre 5</p>
+                <h2 class="text-4xl md:text-5xl serif font-bold text-[#0B3D2E] mb-12">Encaisser sans compte bancaire</h2>
+                
+                <div class="prose prose-lg max-w-none">
+                    <p class="text-xl text-gray-700 leading-relaxed mb-8">
+                        "Je n'ai pas de compte bancaire" n'est plus une excuse. <strong class="text-[#0B3D2E]">En Afrique, le mobile money est roi.</strong>
+                    </p>
+
+                    <h3 class="text-2xl serif text-[#0B3D2E] mt-12 mb-6">Solutions Mobile Money par pays</h3>
+                    <div class="grid md:grid-cols-2 gap-4 mb-8">
+                        <div class="bg-gray-50 rounded-lg p-4">
+                            <p class="font-bold text-[#0B3D2E] mb-2">🇨🇮 Côte d'Ivoire</p>
+                            <p class="text-gray-700 text-sm">Orange Money, MTN MoMo, Wave</p>
+                        </div>
+                        <div class="bg-gray-50 rounded-lg p-4">
+                            <p class="font-bold text-[#0B3D2E] mb-2">🇸🇳 Sénégal</p>
+                            <p class="text-gray-700 text-sm">Orange Money, Wave, Free Money</p>
+                        </div>
+                        <div class="bg-gray-50 rounded-lg p-4">
+                            <p class="font-bold text-[#0B3D2E] mb-2">🇨🇲 Cameroun</p>
+                            <p class="text-gray-700 text-sm">Orange Money, MTN MoMo</p>
+                        </div>
+                        <div class="bg-gray-50 rounded-lg p-4">
+                            <p class="font-bold text-[#0B3D2E] mb-2">🇧🇯🇹🇬 Bénin/Togo</p>
+                            <p class="text-gray-700 text-sm">MTN MoMo, Moov Money</p>
+                        </div>
+                        <div class="bg-gray-50 rounded-lg p-4">
+                            <p class="font-bold text-[#0B3D2E] mb-2">🇨🇩 RDC</p>
+                            <p class="text-gray-700 text-sm">Airtel Money, Orange Money, M-Pesa</p>
+                        </div>
+                        <div class="bg-gray-50 rounded-lg p-4">
+                            <p class="font-bold text-[#0B3D2E] mb-2">🌍 Multi-pays</p>
+                            <p class="text-gray-700 text-sm">Wave (le moins cher en frais)</p>
+                        </div>
+                    </div>
+
+                    <h3 class="text-2xl serif text-[#0B3D2E] mt-12 mb-6">Script WhatsApp pour encaisser</h3>
+                    <div class="bg-[#0B3D2E] text-white rounded-xl p-6 mb-8 font-mono text-sm">
+                        <p class="mb-4 text-[#D4AF37]">Client : Salut, je veux l'ebook</p>
+                        <p class="mb-4">Toi : Super ! 🔥 Le prix promo c'est 9 000 FCFA au lieu de 19 000 FCFA. Offre valable jusqu'à ce soir.</p>
+                        <p class="mb-4 text-[#D4AF37]">Client : Ok comment je paie ?</p>
+                        <p class="mb-4">Toi : C'est simple 👇<br><br>
+                        1️⃣ Envoie 9 000 FCFA sur ce numéro Wave : +221 77 XXX XX XX<br>
+                        2️⃣ Envoie-moi la capture de paiement ici<br>
+                        3️⃣ Je t'envoie l'ebook direct en PDF 📕<br><br>
+                        Tu préfères Orange Money ou MTN ?</p>
+                        <p class="text-[#D4AF37]">Client : *envoie capture*</p>
+                        <p>Toi : Paiement reçu ! ✅ Voici ton ebook : [lien PDF]<br><br>
+                        Bonne lecture ! Dis-moi ce que tu en penses quand tu as fini le chapitre 1 🙏</p>
+                    </div>
+
+                    <h3 class="text-2xl serif text-[#0B3D2E] mt-12 mb-6">Pour encaisser à l'international</h3>
+                    <div class="space-y-4 mb-8">
+                        <div class="flex gap-4 items-start">
+                            <span class="text-[#D4AF37] text-2xl">1.</span>
+                            <div>
+                                <strong class="text-[#0B3D2E]">PayPal (Gratuit)</strong>
+                                <p class="text-gray-700 text-sm">Crée un compte, partage ton lien paypal.me/tonnom. Attention : PayPal est bloqué dans certains pays africains.</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-4 items-start">
+                            <span class="text-[#D4AF37] text-2xl">2.</span>
+                            <div>
+                                <strong class="text-[#0B3D2E]">Wise (Transfert)</strong>
+                                <p class="text-gray-700 text-sm">Reçois des virements en EUR/USD avec IBAN européen. Frais très bas. Paiement par carte.</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-4 items-start">
+                            <span class="text-[#D4AF37] text-2xl">3.</span>
+                            <div>
+                                <strong class="text-[#0B3D2E]">Stripe (via Gumroad/Payhip)</strong>
+                                <p class="text-gray-700 text-sm">Tu n'as pas besoin de compte Stripe. Gumroad encaisse pour toi et te reverse.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="highlight-box">
+                        <p class="text-[#0B3D2E] font-semibold text-lg mb-3">Règle d'or :</p>
+                        <p class="text-gray-700">
+                            <strong>N'envoie JAMAIS le produit avant d'avoir reçu l'argent.</strong> Même si c'est "ton ami". Même si "promis je paie après". Tu vas te faire griller. Paiement d'abord, produit ensuite. Toujours.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Chapitre 6 -->
+    <section class="page-section" data-page="8" data-title="Chapitre 6">
+        <div class="min-h-screen px-6 py-20 md:py-32">
+            <div class="max-w-3xl mx-auto relative">
+                <div class="chapter-number serif gold-gradient">06</div>
+                <p class="text-sm uppercase tracking-[0.3em] text-[#D4AF37] mb-4 font-semibold">Chapitre 6</p>
+                <h2 class="text-4xl md:text-5xl serif font-bold text-[#0B3D2E] mb-12">Vendre sans publicité payante</h2>
+                
+                <div class="prose prose-lg max-w-none">
+                    <p class="text-xl text-gray-700 leading-relaxed mb-8">
+                        Tu n'as pas 100€ pour cramer sur Facebook Ads. <strong class="text-[#0B3D2E]">Bonne nouvelle : en 2025, l'organique bat le payant.</strong>
+                    </p>
+
+                    <h3 class="text-2xl serif text-[#0B3D2E] mt-12 mb-6">La stratégie en 3 piliers</h3>
+                    
+                    <div class="space-y-8 mb-12">
+                        <div>
+                            <div class="flex items-center gap-4 mb-4">
+                                <div class="w-12 h-12 rounded-full bg-gradient-to-br from-[#0B3D2E] to-[#145A43] flex items-center justify-center text-white font-bold text-xl">1</div>
+                                <h4 class="text-xl serif font-bold text-[#0B3D2E]">Contenu de valeur (TikTok / Reels / Shorts)</h4>
+                            </div>
+                            <p class="text-gray-700 mb-4">
+                                Poste 1 vidéo/jour sur UN problème que ton produit résout. Format : Hook 3s + Valeur 20s + CTA 5s.
+                            </p>
+                            <div class="bg-gray-50 rounded-lg p-5 text-sm">
+                                <p class="font-semibold text-[#0B3D2E] mb-2">Exemple de script :</p>
+                                <p class="text-gray-700">
+                                    <strong>Hook :</strong> "Arrête de faire ça si tu veux perdre du ventre"<br>
+                                    <strong>Valeur :</strong> "Faire 100 abdos/jour ne sert à rien. La graisse du ventre part en cuisine, pas à la salle. Voici les 3 aliments à bannir... [liste]"<br>
+                                    <strong>CTA :</strong> "J'ai créé un guide complet avec menu 7 jours. Lien dans ma bio si tu veux le tester"
+                                </p>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex items-center gap-4 mb-4">
+                                <div class="w-12 h-12 rounded-full bg-gradient-to-br from-[#0B3D2E] to-[#145A43] flex items-center justify-center text-white font-bold text-xl">2</div>
+                                <h4 class="text-xl serif font-bold text-[#0B3D2E]">Engagement dans les commentaires</h4>
+                            </div>
+                            <p class="text-gray-700 mb-4">
+                                Passe 30min/jour à commenter sous les posts de gros créateurs dans ta niche. Pas "super vidéo". Donne de la vraie valeur.
+                            </p>
+                            <div class="bg-gray-50 rounded-lg p-5 text-sm">
+                                <p class="font-semibold text-[#0B3D2E] mb-2">Exemple :</p>
+                                <p class="text-gray-700">
+                                    Sous une vidéo "Comment perdre du poids" → "Vrai ! J'ajouterais aussi que boire 500ml d'eau avant chaque repas coupe l'appétit de 30%. Testé sur 40 clients. Tu en penses quoi ?"
+                                </p>
+                            </div>
+                            <p class="text-gray-700 text-sm mt-3">
+                                → Les gens cliquent sur ton profil. Tu gagnes des abonnés qualifiés. Gratuit.
+                            </p>
+                        </div>
+
+                        <div>
+                            <div class="flex items-center gap-4 mb-4">
+                                <div class="w-12 h-12 rounded-full bg-gradient-to-br from-[#0B3D2E] to-[#145A43] flex items-center justify-center text-white font-bold text-xl">3</div>
+                                <h4 class="text-xl serif font-bold text-[#0B3D2E]">DM Closing (WhatsApp)</h4>
+                            </div>
+                            <p class="text-gray-700 mb-4">
+                                Quand quelqu'un commente "intéressé" ou like ta vidéo, envoie-lui un DM. Pas un lien direct. Une conversation.
+                            </p>
+                            <div class="bg-gray-50 rounded-lg p-5 text-sm">
+                                <p class="font-semibold text-[#0B3D2E] mb-2">Script DM :</p>
+                                <p class="text-gray-700">
+                                    "Salut [Prénom] ! 👋 J'ai vu ton commentaire sur ma vidéo. Tu galères avec [problème] en ce moment ?"
+                                </p>
+                                <p class="text-gray-600 text-xs mt-2">
+                                    → S'il répond oui, tu qualifies, tu présentes ton produit, tu closes.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="highlight-box">
+                        <p class="text-[#0B3D2E] font-semibold text-lg mb-3">La formule magique :</p>
+                        <p class="text-gray-700 text-lg">
+                            <strong>1 vidéo/jour × 30 jours = 30 chances de devenir viral.</strong><br>
+                            Si 1 vidéo fait 50K vues, tu touches 500-1000 personnes qualifiées. Avec 2% de conversion, ça fait 10-20 ventes. À 19 000 FCFA, ça fait 190 000 – 380 000 FCFA. Sans pubs.
+                        </p>
+                    </div>
+
+                    <h3 class="text-2xl serif text-[#0B3D2E] mt-12 mb-6">Où poster ?</h3>
+                    <ul class="space-y-3 mb-8">
+                        <li class="flex gap-3">
+                            <span class="text-[#D4AF37] text-xl">→</span>
+                            <span class="text-gray-700"><strong>TikTok</strong> — Audience jeune, viralité max. Poste entre 18h-21h.</span>
+                        </li>
+                        <li class="flex gap-3">
+                            <span class="text-[#D4AF37] text-xl">→</span>
+                            <span class="text-gray-700"><strong>Instagram Reels</strong> — Recycle tes TikToks. Audience plus acheteuse.</span>
+                        </li>
+                        <li class="flex gap-3">
+                            <span class="text-[#D4AF37] text-xl">→</span>
+                            <span class="text-gray-700"><strong>YouTube Shorts</strong> — Monétisation + durabilité. Une vidéo peut vendre pendant 2 ans.</span>
+                        </li>
+                        <li class="flex gap-3">
+                            <span class="text-[#D4AF37] text-xl">→</span>
+                            <span class="text-gray-700"><strong>Statuts WhatsApp</strong> — Témoignages, preuves, offre limitée. Tes contacts = premiers clients.</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Chapitre 7 -->
+    <section class="page-section" data-page="9" data-title="Chapitre 7">
+        <div class="min-h-screen px-6 py-20 md:py-32">
+            <div class="max-w-3xl mx-auto relative">
+                <div class="chapter-number serif gold-gradient">07</div>
+                <p class="text-sm uppercase tracking-[0.3em] text-[#D4AF37] mb-4 font-semibold">Chapitre 7</p>
+                <h2 class="text-4xl md:text-5xl serif font-bold text-[#0B3D2E] mb-12">Le growth hacking gratuit</h2>
+                
+                <div class="prose prose-lg max-w-none">
+                    <p class="text-xl text-gray-700 leading-relaxed mb-8">
+                        Le growth hacking, c'est l'art de <strong class="text-[#0B3D2E]">croître 10x plus vite avec 10x moins de ressources.</strong> Voici 5 techniques 0€.
+                    </p>
+
+                    <div class="space-y-10 mb-12">
+                        <div>
+                            <h3 class="text-2xl serif text-[#0B3D2E] mb-4">Hack #1 : Le "Comment gate"</h3>
+                            <p class="text-gray-700 mb-4">
+                                À la fin de ta vidéo, ne dis pas "lien en bio". Dis : "Commente [MOT-CLÉ] et je t'envoie le guide en DM".
+                            </p>
+                            <div class="bg-gray-50 rounded-lg p-5 text-sm">
+                                <p class="text-gray-700">
+                                    <strong>Pourquoi ça marche :</strong> L'algo TikTok/Instagram booste les vidéos avec beaucoup de commentaires. Tu gagnes en reach ET tu récupères des leads chauds en DM. Win-win.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h3 class="text-2xl serif text-[#0B3D2E] mb-4">Hack #2 : Le Programme d'affiliation "ghetto"</h3>
+                            <p class="text-gray-700 mb-4">
+                                Propose à tes premiers clients : "Réfère 2 amis qui achètent, je te rembourse 50%".
+                            </p>
+                            <div class="bg-gray-50 rounded-lg p-5 text-sm">
+                                <p class="text-gray-700">
+                                    <strong>Exemple :</strong> Tu vends à 10 000 FCFA. Un client ramène 2 potes = 20 000 FCFA. Tu lui rembourses 5 000 FCFA. Tu gagnes 15 000 FCFA au lieu de 10 000 FCFA, et ton client est heureux. Tes clients deviennent tes commerciaux.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h3 class="text-2xl serif text-[#0B3D2E] mb-4">Hack #3 : Les duos / collabs</h3>
+                            <p class="text-gray-700 mb-4">
+                                Trouve 5 créateurs de ta taille (1000-5000 abonnés) dans une niche complémentaire. Propose : "On se recommande mutuellement en story ?"
+                            </p>
+                            <div class="bg-gray-50 rounded-lg p-5 text-sm">
+                                <p class="text-gray-700">
+                                    <strong>Exemple :</strong> Tu vends un ebook fitness. Collab avec une créatrice "recettes healthy". Sa story : "Si vous cherchez un plan sport, checkez @toi". Tu fais pareil. Échange d'audience gratuit.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h3 class="text-2xl serif text-[#0B3D2E] mb-4">Hack #4 : Le "Produit d'appel gratuit"</h3>
+                            <p class="text-gray-700 mb-4">
+                                Crée une mini-version gratuite de ton produit (5 pages d'un ebook de 30 pages). Donne-la en échange d'un partage en story.
+                            </p>
+                            <div class="bg-gray-50 rounded-lg p-5 text-sm">
+                                <p class="text-gray-700">
+                                    <strong>Script :</strong> "Télécharge mon guide gratuit '3 jours pour dégonfler'. Seule condition : partage ce post en story et tague-moi. Je t'envoie le lien en DM."
+                                </p>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h3 class="text-2xl serif text-[#0B3D2E] mb-4">Hack #5 : Les groupes Facebook / WhatsApp</h3>
+                            <p class="text-gray-700 mb-4">
+                                Rejoins 10 groupes Facebook dans ta niche. Ne spamme PAS ton lien. Donne de la valeur 9 fois sur 10. La 10ème fois, drop ton offre subtilement.
+                            </p>
+                            <div class="bg-gray-50 rounded-lg p-5 text-sm">
+                                <p class="text-gray-700">
+                                    <strong>Exemple :</strong> 9 posts = "Voici 3 erreurs qui empêchent de perdre du poids". 10ème post = "J'ai compilé tout ça dans un guide PDF. 20 premiers : gratuit. Commentez si vous le voulez."
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="highlight-box">
+                        <p class="text-[#0B3D2E] font-semibold text-lg mb-3">Le mindset du growth hacker :</p>
+                        <p class="text-gray-700">
+                            Ne demande jamais "Comment avoir plus de vues ?" Demande <strong>"Comment avoir 1000 vues qui ACHÈTENT ?"</strong> Mieux vaut 100 vues qualifiées que 100K vues qui scrollent.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Chapitre 8 -->
+    <section class="page-section" data-page="10" data-title="Chapitre 8">
+        <div class="min-h-screen px-6 py-20 md:py-32">
+            <div class="max-w-3xl mx-auto relative">
+                <div class="chapter-number serif gold-gradient">08</div>
+                <p class="text-sm uppercase tracking-[0.3em] text-[#D4AF37] mb-4 font-semibold">Chapitre 8</p>
+                <h2 class="text-4xl md:text-5xl serif font-bold text-[#0B3D2E] mb-12">Construire une audience à partir de zéro</h2>
+                
+                <div class="prose prose-lg max-w-none">
+                    <p class="text-xl text-gray-700 leading-relaxed mb-8">
+                        "Je n'ai personne qui me suit." Parfait. <strong class="text-[#0B3D2E]">Ça veut dire que tu pars avec zéro mauvaise habitude.</strong>
+                    </p>
+
+                    <p class="text-gray-700 leading-relaxed mb-8">
+                        Une audience de 1000 vrais fans vaut mieux que 100K abonnés fantômes. Voici comment construire les 1000 premiers.
+                    </p>
+
+                    <h3 class="text-2xl serif text-[#0B3D2E] mt-12 mb-6">Étape 1 : Choisir UNE plateforme (Jour 1-30)</h3>
+                    <p class="text-gray-700 leading-relaxed mb-6">
+                        Erreur de débutant : être partout. TikTok + Insta + YouTube + Twitter = tu meurs d'épuisement. Choisis UNE plateforme où ton audience traîne.
+                    </p>
+                    <ul class="space-y-3 mb-8">
+                        <li class="flex gap-3">
+                            <span class="text-[#D4AF37]">→</span>
+                            <span class="text-gray-700"><strong>TikTok</strong> : 16-30 ans, viralité rapide, audience Afrique massive</span>
+                        </li>
+                        <li class="flex gap-3">
+                            <span class="text-[#D4AF37]">→</span>
+                            <span class="text-gray-700"><strong>Instagram</strong> : 20-35 ans, plus acheteur, esthétique importante</span>
+                        </li>
+                        <li class="flex gap-3">
+                            <span class="text-[#D4AF37]">→</span>
+                            <span class="text-gray-700"><strong>YouTube</strong> : 18-50 ans, long terme, SEO, monétisation</span>
+                        </li>
+                        <li class="flex gap-3">
+                            <span class="text-[#D4AF37]">→</span>
+                            <span class="text-gray-700"><strong>LinkedIn</strong> : B2B, freelances, business</span>
+                        </li>
+                    </ul>
+
+                    <h3 class="text-2xl serif text-[#0B3D2E] mt-12 mb-6">Étape 2 : La règle des 3C (Jour 1-90)</h3>
+                    <div class="space-y-6 mb-8">
+                        <div class="border-l-4 border-[#D4AF37] pl-6 py-3">
+                            <h4 class="font-bold text-[#0B3D2E] mb-2">1. Contenu (1 vidéo/jour)</h4>
+                            <p class="text-gray-700 text-sm">90 jours = 90 vidéos. Sur 90, 5 vont percer. Ces 5 vidéos ramènent 80% de ton audience.</p>
+                        </div>
+                        <div class="border-l-4 border-[#D4AF37] pl-6 py-3">
+                            <h4 class="font-bold text-[#0B3D2E] mb-2">2. Constance (pas d'excuse)</h4>
+                            <p class="text-gray-700 text-sm">L'algo récompense la régularité. 1 vidéo/jour > 7 vidéos le dimanche. Poste à heure fixe.</p>
+                        </div>
+                        <div class="border-l-4 border-[#D4AF37] pl-6 py-3">
+                            <h4 class="font-bold text-[#0B3D2E] mb-2">3. Conversation (réponds à TOUT)</h4>
+                            <p class="text-gray-700 text-sm">Chaque commentaire = un client potentiel. Réponds en 24h. Pose des questions. Crée du lien.</p>
+                        </div>
+                    </div>
+
+                    <h3 class="text-2xl serif text-[#0B3D2E] mt-12 mb-6">Étape 3 : Transformer les vues en abonnés</h3>
+                    <p class="text-gray-700 leading-relaxed mb-6">
+                        Une vue ne paie pas les factures. Il faut convertir en abonné, puis en client.
+                    </p>
+                    <div class="bg-gray-50 rounded-xl p-6 mb-8">
+                        <p class="font-semibold text-[#0B3D2E] mb-4">Formule de CTA qui convertit :</p>
+                        <p class="text-gray-700 text-sm mb-3">
+                            "Si cette vidéo t'a aidé, abonne-toi. Je poste 1 astuce comme ça chaque jour à 19h."
+                        </p>
+                        <p class="text-gray-600 text-xs">
+                            → Tu donnes une raison de s'abonner (valeur quotidienne) + un rendez-vous (19h).
+                        </p>
+                    </div>
+
+                    <div class="highlight-box">
+                        <p class="text-[#0B3D2E] font-semibold text-lg mb-3">Objectif 90 jours :</p>
+                        <p class="text-gray-700">
+                            <strong>1000 abonnés qualifiés.</strong> Avec 2% de taux de conversion et un produit à 19 000 FCFA, ça fait 20 ventes = 380 000 FCFA. Sans audience, tu vends à ta famille. Avec audience, tu vends au monde.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Chapitre 9 -->
+    <section class="page-section" data-page="11" data-title="Chapitre 9">
+        <div class="min-h-screen px-6 py-20 md:py-32">
+            <div class="max-w-3xl mx-auto relative">
+                <div class="chapter-number serif gold-gradient">09</div>
+                <p class="text-sm uppercase tracking-[0.3em] text-[#D4AF37] mb-4 font-semibold">Chapitre 9</p>
+                <h2 class="text-4xl md:text-5xl serif font-bold text-[#0B3D2E] mb-12">Automatiser sans dépenser</h2>
+                
+                <div class="prose prose-lg max-w-none">
+                    <p class="text-xl text-gray-700 leading-relaxed mb-8">
+                        Au début tu fais tout à la main. Normal. <strong class="text-[#0B3D2E]">Mais dès 5 ventes/jour, tu dois automatiser sinon tu meurs.</strong>
+                    </p>
+
+                    <p class="text-gray-700 leading-relaxed mb-8">
+                        Voici comment automatiser 80% de ton business avec 0€.
+                    </p>
+
+                    <h3 class="text-2xl serif text-[#0B3D2E] mt-12 mb-6">Automatisation #1 : Livraison de produit</h3>
+                    <div class="space-y-4 mb-8">
+                        <div class="bg-gray-50 rounded-lg p-5">
+                            <p class="font-bold text-[#0B3D2E] mb-2">Gumroad / Payhip (Gratuit)</p>
+                            <p class="text-gray-700 text-sm">
+                                Tu uploades ton PDF une fois. Le client paie → il reçoit automatiquement le lien de téléchargement par email. Tu dors, ça vend.
+                            </p>
+                        </div>
+                        <div class="bg-gray-50 rounded-lg p-5">
+                            <p class="font-bold text-[#0B3D2E] mb-2">Google Drive + Autoresponse Gmail</p>
+                            <p class="text-gray-700 text-sm">
+                                Crée un lien Google Drive "Toute personne avec le lien". Dans Gmail : Paramètres → Réponses auto → "Merci pour ton achat ! Voici ton lien : [lien]". Gratuit mais moins pro.
+                            </p>
+                        </div>
+                    </div>
+
+                    <h3 class="text-2xl serif text-[#0B3D2E] mt-12 mb-6">Automatisation #2 : Capture d'emails</h3>
+                    <div class="bg-gray-50 rounded-lg p-5 mb-8">
+                        <p class="font-bold text-[#0B3D2E] mb-2">Systeme.io (Gratuit jusqu'à 2000 contacts)</p>
+                        <p class="text-gray-700 text-sm mb-3">
+                            Crée une page de capture : "Télécharge mon guide gratuit". Le visiteur entre son email → reçoit le PDF → entre dans ta séquence email auto.
+                        </p>
+                        <p class="text-gray-600 text-xs">
+                            → Séquence : Jour 1 (livraison) → Jour 3 (valeur) → Jour 5 (pitch ton produit payant) → Jour 7 (dernier rappel)
+                        </p>
+                    </div>
+
+                    <h3 class="text-2xl serif text-[#0B3D2E] mt-12 mb-6">Automatisation #3 : Réponses DM</h3>
+                    <div class="bg-gray-50 rounded-lg p-5 mb-8">
+                        <p class="font-bold text-[#0B3D2E] mb-2">WhatsApp Business (Gratuit)</p>
+                        <p class="text-gray-700 text-sm mb-3">
+                            Paramètres → Outils professionnels → Message d'absence + Réponses rapides.
+                        </p>
+                        <p class="text-gray-700 text-sm">
+                            <strong>Exemple de réponse rapide /ebook :</strong><br>
+                            "Salut ! 🔥 L'ebook [Nom] est à 9 000 FCFA. Paiement Wave/OM : +221 77 XXX XX XX. Envoie la capture ici et je t'envoie le PDF direct 📕"
+                        </p>
+                    </div>
+
+                    <h3 class="text-2xl serif text-[#0B3D2E] mt-12 mb-6">Automatisation #4 : Contenu</h3>
+                    <div class="space-y-4 mb-8">
+                        <div class="flex gap-4 items-start">
+                            <span class="text-[#D4AF37] text-2xl">→</span>
+                            <div>
+                                <strong class="text-[#0B3D2E]">ChatGPT (Gratuit)</strong>
+                                <p class="text-gray-700 text-sm">Prompt : "Donne-moi 30 idées de hooks TikTok pour [ta niche]". Tu as 1 mois de contenu en 5min.</p>
+                            </div>
+                        <div class="flex gap-4 items-start">
+                            <span class="text-[#D4AF37] text-2xl">→</span>
+                            <div>
+                                <strong class="text-[#0B3D2E]">CapCut Templates</strong>
+                                <p class="text-gray-700 text-sm">Sauvegarde tes montages préférés en template. Prochaines vidéos : change juste le texte. 5min au lieu de 30min.</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-4 items-start">
+                            <span class="text-[#D4AF37] text-2xl">→</span>
+                            <div>
+                                <strong class="text-[#0B3D2E]">Meta Business Suite (Gratuit)</strong>
+                                <p class="text-gray-700 text-sm">Planifie 1 semaine de posts Instagram/Reels à l'avance. Poste auto pendant que tu dors.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="highlight-box">
+                        <p class="text-[#0B3D2E] font-semibold text-lg mb-3">La règle d'or de l'automatisation :</p>
+                        <p class="text-gray-700">
+                            <strong>N'automatise JAMAIS avant de comprendre.</strong> Fais 20 ventes manuellement d'abord. Note chaque étape. Puis automatise. Sinon tu automatises de la merde, et tu scales de la merde.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Chapitre 10 -->
+    <section class="page-section" data-page="12" data-title="Chapitre 10">
+        <div class="min-h-screen px-6 py-20 md:py-32">
+            <div class="max-w-3xl mx-auto relative">
+                <div class="chapter-number serif gold-gradient">10</div>
+                <p class="text-sm uppercase tracking-[0.3em] text-[#D4AF37] mb-4 font-semibold">Chapitre 10</p>
+                <h2 class="text-4xl md:text-5xl serif font-bold text-[#0B3D2E] mb-12">Plan d'action 30 jours</h2>
+                
+                <div class="prose prose-lg max-w-none">
+                    <p class="text-xl text-gray-700 leading-relaxed mb-8">
+                        Assez de théorie. <strong class="text-[#0B3D2E]">Voici ton roadmap jour par jour pour faire ta première vente en 30 jours.</strong>
+                    </p>
+
+                    <div class="space-y-8 mb-12">
+                        <div class="border-l-4 border-[#D4AF37] pl-6">
+                            <h3 class="text-xl serif font-bold text-[#0B3D2E] mb-3">SEMAINE 1 : Fondations (Jour 1-7)</h3>
+                            <ul class="space-y-2 text-gray-700 text-sm">
+                                <li><strong>Jour 1-2 :</strong> Choisir ta niche + ton problème. Valider avec 3 posts test TikTok.</li>
+                                <li><strong>Jour 3-4 :</strong> Créer la V1 de ton produit (ebook 20 pages sur Canva). Pas parfait.</li>
+                                <li><strong>Jour 5 :</strong> Monter ta vitrine (Google Doc ou Gumroad). Prix : 9 000 – 19 000 FCFA.</li>
+                                <li><strong>Jour 6-7 :</strong> Configurer WhatsApp Business + réponses rapides. Préparer 5 témoignages (amis/famille qui testent).</li>
+                            </ul>
+                        </div>
+
+                        <div class="border-l-4 border-[#D4AF37] pl-6">
+                            <h3 class="text-xl serif font-bold text-[#0B3D2E] mb-3">SEMAINE 2 : Trafic (Jour 8-14)</h3>
+                            <ul class="space-y-2 text-gray-700 text-sm">
+                                <li><strong>Jour 8-14 :</strong> 1 vidéo/jour sur TikTok + Reels. Format : Hook → Valeur → CTA "Commente MOI".</li>
+                                <li><strong>Chaque jour :</strong> 30min de commentaires sous posts de gros créateurs.</li>
+                                <li><strong>Objectif :</strong> 2-3 vidéos à 1K+ vues. 50-100 abonnés. 10-20 commentaires "MOI".</li>
+                            </ul>
+                        </div>
+
+                        <div class="border-l-4 border-[#D4AF37] pl-6">
+                            <h3 class="text-xl serif font-bold text-[#0B3D2E] mb-3">SEMAINE 3 : Conversion (Jour 15-21)</h3>
+                            <ul class="space-y-2 text-gray-700 text-sm">
+                                <li><strong>Jour 15 :</strong> DM les 20 "MOI" avec script de vente.</li>
+                                <li><strong>Jour 16-21 :</strong> Continuer 1 vidéo/jour. Objectif : 1-2 ventes/jour.</li>
+                                <li><strong>Témoignages :</strong> Demande capture WhatsApp à chaque client satisfait. Poste en story.</li>
+                                <li><strong>Objectif :</strong> 5-10 ventes totales. 50 000 – 190 000 FCFA de CA.</li>
+                            </ul>
+                        </div>
+
+                        <div class="border-l-4 border-[#D4AF37] pl-6">
+                            <h3 class="text-xl serif font-bold text-[#0B3D2E] mb-3">SEMAINE 4 : Scale (Jour 22-30)</h3>
+                            <ul class="space-y-2 text-gray-700 text-sm">
+                                <li><strong>Jour 22 :</strong> Lancer programme d'affiliation à tes clients.</li>
+                                <li><strong>Jour 23-25 :</strong> Créer 1 bonus gratuit (checklist, audio). Augmente prix à 14 000 FCFA.</li>
+                                <li><strong>Jour 26-28 :</strong> Automatiser livraison (Gumroad). Planifier contenu Semaine 5.</li>
+                                <li><strong>Jour 29-30 :</strong> Analyser : Quelle vidéo a fait le plus de ventes ? Fais-en 3 versions.</li>
+                                <li><strong>Objectif :</strong> 15-30 ventes totales. 200 000 – 500 000 FCFA de CA.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="highlight-box">
+                        <p class="text-[#0B3D2E] font-semibold text-lg mb-4">Tes 3 métriques à tracker chaque jour :</p>
+                        <ol class="space-y-2 text-gray-700">
+                            <li><strong>1. Vues</strong> — Combien de personnes t'ont vu ?</li>
+                            <li><strong>2. Leads</strong> — Combien ont commenté/DM ?</li>
+                            <li><strong>3. Ventes</strong> — Combien ont payé ?</li>
+                        </ol>
+                        <p class="text-gray-700 mt-4">
+                            Si Vues OK mais Leads 0 → Travaille ton Hook.<br>
+                            Si Leads OK mais Ventes 0 → Travaille ton offre ou ton DM closing.
+                        </p>
+                    </div>
+
+                    <div class="decorative-line"></div>
+
+                    <p class="text-xl serif text-[#0B3D2E] font-semibold italic text-center">
+                        "Le succès, c'est tomber 7 fois, se relever 8."
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Conclusion -->
+    <section class="page-section" data-page="13" data-title="Conclusion">
+        <div class="min-h-screen px-6 py-20 md:py-32">
+            <div class="max-w-3xl mx-auto">
+                <p class="text-sm uppercase tracking-[0.3em] text-[#D4AF37] mb-4 font-semibold">Conclusion</p>
+                <h2 class="text-4xl md:text-5xl serif font-bold text-[#0B3D2E] mb-12">Maintenant, c'est à toi</h2>
+                
+                <div class="prose prose-lg max-w-none">
+                    <p class="text-xl text-gray-700 leading-relaxed mb-8">
+                        Si tu es arrivé jusqu'ici, tu fais déjà partie des 10% qui finissent ce qu'ils commencent. <strong class="text-[#0B3D2E]">Respect.</strong>
+                    </p>
+
+                    <p class="text-gray-700 leading-relaxed mb-8">
+                        Mais lire ne suffit pas. La connaissance sans action, c'est comme une Ferrari sans essence. Magnifique. Inutile.
+                    </p>
+
+                    <div class="highlight-box">
+                        <p class="text-[#0B3D2E] font-semibold text-lg mb-3">Voici ta mission, si tu l'acceptes :</p>
+                        <p class="text-gray-700 mb-4">
+                            Dans les 24 prochaines heures, fais 1 seule chose : <strong>choisis ton produit et écris le titre.</strong>
+                        </p>
+                        <p class="text-gray-700 text-sm">
+                            Pas besoin de créer le produit entier. Juste le titre. Exemple : "7 jours pour dégonfler sans sport". Écris-le maintenant dans tes notes.
+                        </p>
+                    </div>
+
+                    <h3 class="text-2xl serif text-[#0B3D2E] mt-12 mb-6">Les 3 excuses qui vont te tuer (et comment les détruire)</h3>
+                    <div class="space-y-6 mb-12">
+                        <div>
+                            <h4 class="font-bold text-[#0B3D2E] mb-2">Excuse #1 : "J'ai pas le temps"</h4>
+                            <p class="text-gray-700 text-sm">Faux. Tu as 24h/jour comme Elon Musk. Tu passes 3h/jour sur TikTok. Prends 1h de ce temps pour bosser sur ton business. 1h/jour × 30 jours = 30h. De quoi lancer.</p>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-[#0B3D2E] mb-2">Excuse #2 : "Je suis pas légitime"</h4>
+                            <p class="text-gray-700 text-sm">Tu n'as pas besoin d'être expert. Tu as besoin d'avoir 6 mois d'avance sur ton client. Si tu as perdu 5kg, tu peux aider quelqu'un qui veut perdre 5kg. Point.</p>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-[#0B3D2E] mb-2">Excuse #3 : "Et si ça marche pas ?"</h4>
+                            <p class="text-gray-700 text-sm">Et si ça marche ? Tu préfères vivre avec le regret de ne pas avoir essayé, ou avec la fierté d'avoir échoué en apprenant ? L'échec coûte 0€. L'inaction coûte ta vie.</p>
+                        </div>
+                    </div>
+
+                    <div class="decorative-line"></div>
+
+                    <p class="text-gray-700 leading-relaxed mb-8">
+                        Cet ebook n'est pas magique. Il ne fera pas le travail à ta place. Mais si tu appliques 20% de ce qu'il contient avec 100% de consistance, tu auras des résultats que 80% des gens n'auront jamais.
+                    </p>
+
+                    <p class="text-xl serif text-[#0B3D2E] font-bold mb-8">
+                        Ton futur toi te remerciera dans 30 jours.
+                    </p>
+
+                    <div class="bg-[#0B3D2E] text-white rounded-2xl p-8 md:p-12 text-center">
+                        <p class="text-sm uppercase tracking-wider text-white/60 mb-4">Une question ? Besoin d'aide ?</p>
+                        <h4 class="text-2xl serif font-bold mb-6">Rejoins la communauté AfroWeb</h4>
+                        <p class="text-white/90 mb-8 max-w-xl mx-auto">
+                            Sur WhatsApp, on partage des stratégies, on se motive, et on célèbre les victoires ensemble.
+                        </p>
+                        <a href="#" class="inline-flex items-center gap-3 bg-gradient-to-r from-[#D4AF37] to-[#E7C767] text-[#0B3D2E] px-8 py-4 rounded-full font-semibold text-lg shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-105">
+                            Rejoindre le groupe WhatsApp
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+                            </svg>
+                        </a>
+                    </div>
+
+                    <div class="text-center mt-16 text-gray-600">
+                        <p class="serif text-lg">By <span class="gold-gradient font-bold">AFROWEB</span></p>
+                        <p class="text-sm mt-2">© 2025 Tous droits réservés</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<script>
+    let currentPage = 0;
+    const totalPages = 14;
+    const sections = document.querySelectorAll('.page-section');
+    const progressBar = document.getElementById('progressBar');
+    const pageIndicator = document.getElementById('pageIndicator');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const prevBtnMobile = document.getElementById('prevBtnMobile');
+    const nextBtnMobile = document.getElementById('nextBtnMobile');
+    const menuBtn = document.getElementById('menuBtn');
+    const menuOverlay = document.getElementById('menuOverlay');
+    const closeMenu = document.getElementById('closeMenu');
+    const menuContent = document.getElementById('menuContent');
+    const navDots = document.getElementById('navDots');
+
+    // Generate nav dots
+    for (let i = 0; i < totalPages; i++) {
+        const dot = document.createElement('div');
+        dot.className = 'nav-dot cursor-pointer';
+        dot.onclick = () => goToPage(i);
+        navDots.appendChild(dot);
+    }
+
+    function updateNavigation() {
+        // Update progress bar
+        const progress = ((currentPage + 1) / totalPages) * 100;
+        progressBar.style.width = progress + '%';
+
+        // Update page indicator
+        const activeSection = sections[currentPage];
+        const title = activeSection.dataset.title;
+        pageIndicator.textContent = title;
+
+        // Update button states
+        prevBtn.disabled = currentPage === 0;
+        nextBtn.disabled = currentPage === totalPages - 1;
+        prevBtnMobile.disabled = currentPage === 0;
+        nextBtnMobile.disabled = currentPage === totalPages - 1;
+
+        // Update nav dots
+        document.querySelectorAll('.nav-dot').forEach((dot, i) => {
+            if (i === currentPage) {
+                dot.classList.add('active');
+            } else {
+                dot.classList.remove('active');
+            }
+        });
+
+        // Scroll to top
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goToPage(page) {
+        sections[currentPage].classList.remove('active');
+        currentPage = page;
+        sections[currentPage].classList.add('active');
+        updateNavigation();
+        menuOverlay.classList.add('hidden');
+    }
+
+    function nextPage() {
+        if (currentPage < totalPages - 1) {
+            goToPage(currentPage + 1);
+        }
+    }
+
+    function prevPage() {
+        if (currentPage > 0) {
+            goToPage(currentPage - 1);
+        }
+    }
+
+    // Event listeners
+    nextBtn.addEventListener('click', nextPage);
+    prevBtn.addEventListener('click', prevPage);
+    nextBtnMobile.addEventListener('click', nextPage);
+    prevBtnMobile.addEventListener('click', prevPage);
+
+    // Keyboard navigation
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === ' ') {
+            e.preventDefault();
+            nextPage();
+        } else if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            prevPage();
+        }
+    });
+
+    // Menu
+    menuBtn.addEventListener('click', () => {
+        menuOverlay.classList.remove('hidden');
+    });
+
+    closeMenu.addEventListener('click', () => {
+        menuOverlay.classList.add('hidden');
+    });
+
+    menuOverlay.addEventListener('click', (e) => {
+        if (e.target === menuOverlay) {
+            menuOverlay.classList.add('hidden');
+        }
+    });
+
+    // Generate menu content
+    const menuItems = [
+        { title: 'Couverture', page: 0 },
+        { title: 'Sommaire', page: 1 },
+        { title: 'Introduction', page: 2 },
+        { title: 'Chapitre 1 : Le mythe', page: 3 },
+        { title: 'Chapitre 2 : Produit digital', page: 4 },
+        { title: 'Chapitre 3 : Créer produit', page: 5 },
+        { title: 'Chapitre 4 : Vitrine vente', page: 6 },
+        { title: 'Chapitre 5 : Encaisser', page: 7 },
+        { title: 'Chapitre 6 : Sans pub', page: 8 },
+        { title: 'Chapitre 7 : Growth hacking', page: 9 },
+        { title: 'Chapitre 8 : Audience', page: 10 },
+        { title: 'Chapitre 9 : Automatiser', page: 11 },
+        { title: 'Chapitre 10 : Plan 30j', page: 12 },
+        { title: 'Conclusion', page: 13 }
+    ];
+
+    menuItems.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'p-4 hover:bg-gray-50 cursor-pointer border-b border-gray-100 transition';
+        div.innerHTML = `<p class="text-[#0B3D2E] font-semibold">${item.title}</p>`;
+        div.onclick = () => goToPage(item.page);
+        menuContent.appendChild(div);
+    });
+
+    // Initialize
+    updateNavigation();
+
+    // Touch swipe for mobile
+    let touchStartX = 0;
+    let touchEndX = 0;
+
+    document.addEventListener('touchstart', e => {
+        touchStartX = e.changedTouches[0].screenX;
+    });
+
+    document.addEventListener('touchend', e => {
+        touchEndX = e.changedTouches[0].screenX;
+        handleSwipe();
+    });
+
+    function handleSwipe() {
+        if (touchEndX < touchStartX - 50) {
+            nextPage();
+        }
+        if (touchEndX > touchStartX + 50) {
+            prevPage();
+        }
+    }
+</script>
+<script>(function(){document.addEventListener("click",function(e){var a=e.target.closest("[data-product-id]");if(!a)return;e.preventDefault();var pid=a.getAttribute("data-product-id");if(pid)parent.postMessage({type:"ecto-artifact-link-click",productId:pid},"*")})})();</script>
+</body>
+</html>
